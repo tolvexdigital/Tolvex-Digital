@@ -282,7 +282,7 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      "“We used to coordinate three different agencies for web, mobile, and marketing. Moving everything to Tolvex cut our launch time in half and delivered a 5.2x ROAS on our flagship collection.”",
+      "“We used to coordinate three different agencies for web, mobile, and marketing. Moving everything to Tolvex Digital cut our launch time in half and delivered a 5.2x ROAS on our flagship collection.”",
     name: "Sarah Al-Mansoor",
     role: "CEO, Veloura Retail",
     initials: "SA",
@@ -654,7 +654,7 @@ function initPortfolioFilterAndModal() {
       if (proj) {
         prefillContactForm({
           services: [proj.serviceName],
-          brief: `Hi Tolvex team, I'd like to build a project similar to "${proj.title}" (${proj.category}).`,
+          brief: `Hi Tolvex Digital team, I'd like to build a project similar to "${proj.title}" (${proj.category}).`,
         });
       }
     });
