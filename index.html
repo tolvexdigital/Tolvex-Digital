@@ -60,6 +60,7 @@
 
   <!-- Ambient Creative Background Layer -->
   <div class="ambient-canvas" aria-hidden="true">
+    <canvas class="particles-canvas" id="particlesCanvas"></canvas>
     <div class="orb orb-violet"></div>
     <div class="orb orb-magenta"></div>
     <div class="orb orb-cyan"></div>
@@ -201,6 +202,13 @@
             </a>
           </div>
 
+          <button type="button" class="ask-trigger" id="ask-trigger" aria-expanded="false" aria-controls="ask-panel">
+            <span class="ask-icon" aria-hidden="true">✦</span>
+            <span class="ask-trigger-text">Ask our studio anything</span>
+            <span class="ask-trigger-hint">Quick answers</span>
+            <span class="ask-trigger-go" aria-hidden="true">↗️</span>
+          </button>
+
           <div class="hero-pillars" aria-label="Core agency specialties">
             <div class="pillar-chip">
               <span class="chip-dot chip-violet"></span>
@@ -262,6 +270,7 @@
                   </linearGradient>
                 </defs>
                 <path
+                  class="chart-area"
                   d="M0 100 C45 96, 65 72, 105 74 C145 76, 165 44, 210 46 C255 48, 285 22, 360 12 L360 120 L0 120 Z"
                   fill="url(#chartFill)"
                 />
@@ -273,6 +282,7 @@
                   stroke-linecap="round"
                 />
                 <circle cx="210" cy="46" r="5" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="2" />
+                <circle class="chart-beacon-ring" cx="352" cy="14" r="6" fill="none" stroke="#FF2E93" stroke-width="2" />
                 <circle cx="352" cy="14" r="6" fill="#FF2E93" stroke="#FFFFFF" stroke-width="2.5" />
               </svg>
             </div>
@@ -1169,6 +1179,68 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- Interactive Studio Ask Panel -->
+  <div class="ask-backdrop" id="ask-backdrop" aria-hidden="true">
+    <section
+      class="ask-panel"
+      id="ask-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="askPanelTitle"
+    >
+      <header class="ask-header">
+        <div class="ask-header-brand">
+          <span class="ask-badge-icon" aria-hidden="true">✦</span>
+          <div>
+            <h3 id="askPanelTitle">Tolvex Studio Assistant</h3>
+            <span class="ask-status"><i aria-hidden="true"></i> Instant answers · Apps, Web &amp; Growth</span>
+          </div>
+        </div>
+        <button type="button" class="ask-close" id="askClose" aria-label="Close studio assistant">✕</button>
+      </header>
+
+      <div class="ask-messages" id="askMessages" aria-live="polite">
+        <div class="ask-msg ask-msg-bot">
+          <p>
+            Hi! 👋 Welcome to <strong>Tolvex Digital</strong>. Tap a quick question below or ask
+            anything about mobile apps, websites, SEO &amp; digital marketing!
+          </p>
+        </div>
+      </div>
+
+      <div class="ask-suggestions" id="askSuggestions" aria-label="Suggested studio questions">
+        <button type="button" class="ask-chip" data-ask-q="How long does it take to build a mobile app or website?">
+          ⏱ App &amp; web timeline?
+        </button>
+        <button type="button" class="ask-chip" data-ask-q="Can you handle our mobile app, website, and digital marketing together?">
+          ⚡ Full App + Web + Marketing?
+        </button>
+        <button type="button" class="ask-chip" data-ask-q="How do I get a custom quote for my project?">
+          📋 Get a custom quote?
+        </button>
+        <button type="button" class="ask-chip" data-ask-q="How do your Meta Ads, Google Ads, and SEO campaigns grow leads?">
+          📈 How does your marketing work?
+        </button>
+        <button type="button" class="ask-chip" data-ask-q="Do I get 100% ownership of the source code and designs?">
+          🔒 Code &amp; design ownership?
+        </button>
+      </div>
+
+      <form class="ask-form" id="askForm" autocomplete="off">
+        <input
+          type="text"
+          id="askInput"
+          placeholder="Ask about apps, websites, SEO, ads, timelines..."
+          aria-label="Ask our studio a question"
+        />
+        <button type="submit" class="ask-send-btn" aria-label="Send question">
+          <span>Ask</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      </form>
+    </section>
   </div>
 
   <!-- Floating WhatsApp CTA -->

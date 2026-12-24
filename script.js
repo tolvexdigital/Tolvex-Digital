@@ -311,6 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTestimonials();
   initFaq();
   initContactForm();
+  initStudioAskPanel();
   initInteractivePolish();
 });
 
@@ -394,6 +395,20 @@ function initScrollEffects() {
 
   window.addEventListener("scroll", handleScroll, { passive: true });
   handleScroll();
+
+  // Assign smooth cascading stagger delays to sibling cards inside grids
+  const staggerGroups = [
+    ".services-overview .reveal",
+    ".portfolio-grid .reveal",
+    ".process-grid .reveal",
+    ".kpi-strip .kpi-item",
+    ".faq-list .faq-item",
+  ];
+  staggerGroups.forEach((selector) => {
+    document.querySelectorAll(selector).forEach((el, idx) => {
+      el.style.setProperty("--reveal-delay", `${(idx % 4) * 95}ms`);
+    });
+  });
 
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
@@ -535,6 +550,10 @@ function initServiceExplorer() {
       </div>
     `;
 
+    body.classList.remove("panel-animate");
+    void body.offsetWidth;
+    body.classList.add("panel-animate");
+
     const quoteBtn = body.querySelector("[data-prefill-service]");
     if (quoteBtn) {
       quoteBtn.addEventListener("click", () => {
@@ -579,9 +598,17 @@ function initPortfolioFilterAndModal() {
       filterBtns.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
 
+      let visibleIdx = 0;
       cards.forEach((card) => {
         const match = filter === "all" || card.dataset.category === filter;
         card.classList.toggle("is-hidden", !match);
+        if (match) {
+          card.classList.remove("panel-animate");
+          void card.offsetWidth;
+          card.style.animationDelay = `${visibleIdx * 70}ms`;
+          card.classList.add("panel-animate");
+          visibleIdx++;
+        }
       });
     });
   });
@@ -815,6 +842,10 @@ function initPricing() {
       )
       .join("");
 
+    grid.classList.remove("panel-animate");
+    void grid.offsetWidth;
+    grid.classList.add("panel-animate");
+
     grid.querySelectorAll("[data-plan-name]").forEach((btn) => {
       btn.addEventListener("click", () => {
         prefillContactForm({
@@ -853,8 +884,14 @@ function initTestimonials() {
 
   let index = 0;
 
+  const cardEl = document.getElementById("testimonialCard");
   const render = () => {
     const item = TESTIMONIALS[index];
+    if (cardEl) {
+      cardEl.classList.remove("panel-animate");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("panel-animate");
+    }
     quoteEl.textContent = item.quote;
     nameEl.textContent = item.name;
     roleEl.textContent = item.role;
@@ -1027,12 +1064,194 @@ function initContactForm() {
 }
 
 /* ==========================================================
-   Subtle Cursor Glow & 3D Tilt Polish (Desktop)
+   Interactive "Ask Our Studio Anything" Assistant (#ask-panel)
+   ========================================================== */
+function initStudioAskPanel() {
+  const trigger = document.getElementById("ask-trigger");
+  const backdrop = document.getElementById("ask-backdrop");
+  const closeBtn = document.getElementById("askClose");
+  const messagesEl = document.getElementById("askMessages");
+  const form = document.getElementById("askForm");
+  const input = document.getElementById("askInput");
+  const chips = document.querySelectorAll(".ask-chip");
+
+  if (!trigger || !backdrop || !messagesEl) return;
+
+  const setOpen = (isOpen) => {
+    backdrop.classList.toggle("open", isOpen);
+    backdrop.setAttribute("aria-hidden", String(!isOpen));
+    trigger.setAttribute("aria-expanded", String(isOpen));
+    document.body.style.overflow = isOpen ? "hidden" : "";
+    if (isOpen && input) {
+      setTimeout(() => input.focus(), 120);
+    }
+  };
+
+  trigger.addEventListener("click", () => {
+    const open = !backdrop.classList.contains("open");
+    setOpen(open);
+  });
+
+  if (closeBtn) closeBtn.addEventListener("click", () => setOpen(false));
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) setOpen(false);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && backdrop.classList.contains("open")) {
+      setOpen(false);
+    }
+  });
+
+  const getStudioReply = (rawQuestion) => {
+    const q = rawQuestion.toLowerCase();
+
+    if (/time|long|week|fast|deliver|duration|kitna/.test(q)) {
+      return {
+        text: "Typical delivery timelines: Business websites launch in 2–4 weeks, custom e-commerce stores in 3–5 weeks, and iOS/Android mobile apps in 6–10 weeks. Digital marketing campaigns launch within 7 days!",
+        actionLabel: "Open Project Planner →",
+        actionTarget: "#estimator",
+      };
+    }
+
+    if (/together|all|bundle|full|app.*web|both|teen/.test(q)) {
+      return {
+        text: "Yes! Our flagship advantage is handling your Mobile App, Website, and Digital Marketing under one roof—so your brand identity, user experience, and ad funnels work together seamlessly.",
+        actionLabel: "Explore Packages →",
+        actionTarget: "#pricing",
+      };
+    }
+
+    if (/price|cost|quote|budget|rate|package|pkr|charge|kitne/.test(q)) {
+      return {
+        text: "Every project gets a tailored custom quote based on your exact features and timeline—no bloated templates. Share your goals and our strategist replies within 2 hours!",
+        actionLabel: "Request Custom Quote →",
+        actionTarget: "#contact",
+      };
+    }
+
+    if (/market|seo|ads|meta|facebook|google|roas|social|lead|growth/.test(q)) {
+      return {
+        text: "Our Growth Engine runs high-ROI Meta (Facebook & Instagram), Google & TikTok Ads, technical & local SEO, and scroll-stopping social media reels—averaging 3.8x–5.2x ROAS for clients.",
+        actionLabel: "Get Marketing Proposal →",
+        actionService: "Digital Marketing",
+      };
+    }
+
+    if (/app|flutter|ios|android|mobile|play store/.test(q)) {
+      return {
+        text: "We design and build sleek iOS & Android apps using Flutter, React Native, Swift & Kotlin—complete with Figma prototypes, cloud APIs, payments, and App Store + Google Play publishing.",
+        actionLabel: "Start an App Project →",
+        actionService: "App Development",
+      };
+    }
+
+    if (/web|site|shopify|store|ecommerce|landing|saas/.test(q)) {
+      return {
+        text: "We craft ultra-fast custom websites, Shopify/WooCommerce stores, and SaaS web apps engineered for 95+ speed scores, strong SEO, and high visitor-to-lead conversion.",
+        actionLabel: "Start a Web Project →",
+        actionService: "Web Development",
+      };
+    }
+
+    if (/own|code|figma|source|support|maint/.test(q)) {
+      return {
+        text: "You own 100% of your source code, Figma design files, domains, and ad accounts upon completion—plus every launch includes 30 days of complimentary bug-fix support!",
+        actionLabel: "Book Free Strategy Call →",
+        actionTarget: "#contact",
+      };
+    }
+
+    return {
+      text: `Great question! At ${AGENCY_CONFIG.brandName}, we build mobile apps, custom websites, and ROI-focused digital marketing campaigns. Want our strategist to send a tailored answer on WhatsApp or Gmail?`,
+      actionLabel: "Chat on WhatsApp ↗",
+      actionWhatsapp: rawQuestion,
+    };
+  };
+
+  const appendMessage = (html, role = "bot") => {
+    const div = document.createElement("div");
+    div.className = `ask-msg ${role === "user" ? "ask-msg-user" : "ask-msg-bot"}`;
+    div.innerHTML = html;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  };
+
+  const handleQuestion = (questionText) => {
+    const trimmed = questionText.trim();
+    if (!trimmed) return;
+
+    const escapedUser = trimmed
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    appendMessage(`<p>${escapedUser}</p>`, "user");
+
+    const typingEl = appendMessage(`<p>✦ Thinking...</p>`, "bot");
+
+    setTimeout(() => {
+      const reply = getStudioReply(trimmed);
+      typingEl.innerHTML = `
+        <p>${reply.text}</p>
+        <div class="ask-msg-actions">
+          <button type="button" class="ask-inline-cta">${reply.actionLabel}</button>
+        </div>
+      `;
+
+      const cta = typingEl.querySelector(".ask-inline-cta");
+      if (cta) {
+        cta.addEventListener("click", () => {
+          setOpen(false);
+          if (reply.actionWhatsapp) {
+            window.open(
+              buildWhatsappUrl(`Hi ${AGENCY_CONFIG.brandName}! Question: ${reply.actionWhatsapp}`),
+              "_blank",
+              "noopener,noreferrer"
+            );
+          } else if (reply.actionService) {
+            prefillContactForm({
+              services: [reply.actionService],
+              brief: `Question from Studio Assistant: ${trimmed}`,
+            });
+          } else if (reply.actionTarget) {
+            document.querySelector(reply.actionTarget)?.scrollIntoView({ behavior: "smooth" });
+          }
+        });
+      }
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }, 320);
+  };
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      handleQuestion(chip.dataset.askQ || chip.textContent);
+    });
+  });
+
+  if (form && input) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = input.value;
+      if (!val.trim()) return;
+      input.value = "";
+      handleQuestion(val);
+    });
+  }
+}
+
+/* ==========================================================
+   Ambient Particles, Cursor Spotlight & 3D Tilt Polish
    ========================================================== */
 function initInteractivePolish() {
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced) return;
+
+  initAmbientParticles();
+
   const finePointer = window.matchMedia("(pointer: fine)").matches;
-  if (prefersReduced || !finePointer) return;
+  if (!finePointer) return;
 
   const glow = document.getElementById("cursorGlow");
   if (glow) {
@@ -1047,17 +1266,115 @@ function initInteractivePolish() {
     );
   }
 
+  // Interactive cursor-following spotlight across cards (including dynamically rendered ones)
+  document.addEventListener(
+    "mousemove",
+    (e) => {
+      const card = e.target.closest(".service-card, .work-card, .process-step, .price-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--spot-x", `${(e.clientX - rect.left).toFixed(1)}px`);
+      card.style.setProperty("--spot-y", `${(e.clientY - rect.top).toFixed(1)}px`);
+    },
+    { passive: true }
+  );
+
   document.querySelectorAll(".tilt-card").forEach((card) => {
     card.addEventListener("mousemove", (e) => {
       const rect = card.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(
-        x * 5
-      ).toFixed(2)}deg) translateY(-4px)`;
+      card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(
+        x * 6
+      ).toFixed(2)}deg) translateY(-5px)`;
     });
     card.addEventListener("mouseleave", () => {
       card.style.transform = "";
     });
   });
+}
+
+function initAmbientParticles() {
+  const canvas = document.getElementById("particlesCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = (canvas.width = window.innerWidth);
+  let height = (canvas.height = window.innerHeight);
+
+  const colors = ["#00E5FF", "#8B5CF6", "#FF2E93", "#00F5A0"];
+  const count = Math.min(36, Math.max(18, Math.floor(width / 42)));
+  const particles = Array.from({ length: count }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 1.9 + 0.8,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: -(Math.random() * 0.38 + 0.12),
+    alpha: Math.random() * 0.55 + 0.2,
+    pulse: Math.random() * Math.PI * 2,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  window.addEventListener(
+    "resize",
+    () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    },
+    { passive: true }
+  );
+
+  let rafId = null;
+  const draw = () => {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.pulse += 0.025;
+
+      if (p.y < -10) p.y = height + 10;
+      if (p.x < -10) p.x = width + 10;
+      if (p.x > width + 10) p.x = -10;
+
+      const curAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.pulse));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = curAlpha;
+      ctx.fill();
+
+      // Subtle glowing constellation link to nearby particles
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        const dist = dx * dx + dy * dy;
+        if (dist < 16500) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = "#8B5CF6";
+          ctx.globalAlpha = (1 - dist / 16500) * 0.14;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(draw);
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    } else if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(draw);
+    }
+  });
+
+  rafId = requestAnimationFrame(draw);
 }
