@@ -393,7 +393,18 @@ function initScrollEffects() {
     });
   };
 
-  window.addEventListener("scroll", handleScroll, { passive: true });
+  let scrollTicking = false;
+  const onScroll = () => {
+    if (!scrollTicking) {
+      requestAnimationFrame(() => {
+        handleScroll();
+        scrollTicking = false;
+      });
+      scrollTicking = true;
+    }
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
   handleScroll();
 
   // Assign smooth cascading stagger delays to sibling cards inside grids
@@ -1302,9 +1313,10 @@ function initAmbientParticles() {
 
   let width = (canvas.width = window.innerWidth);
   let height = (canvas.height = window.innerHeight);
+  let isMobile = width < 768;
 
   const colors = ["#00E5FF", "#8B5CF6", "#FF2E93", "#00F5A0"];
-  const count = Math.min(36, Math.max(18, Math.floor(width / 42)));
+  const count = isMobile ? 14 : Math.min(34, Math.max(18, Math.floor(width / 44)));
   const particles = Array.from({ length: count }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
@@ -1321,6 +1333,7 @@ function initAmbientParticles() {
     () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      isMobile = width < 768;
     },
     { passive: true }
   );
@@ -1346,20 +1359,22 @@ function initAmbientParticles() {
       ctx.globalAlpha = curAlpha;
       ctx.fill();
 
-      // Subtle glowing constellation link to nearby particles
-      for (let j = i + 1; j < particles.length; j++) {
-        const q = particles[j];
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-        const dist = dx * dx + dy * dy;
-        if (dist < 16500) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = "#8B5CF6";
-          ctx.globalAlpha = (1 - dist / 16500) * 0.14;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
+      // Subtle glowing constellation link on desktop only to keep mobile GPU ultra-light
+      if (!isMobile) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const dist = dx * dx + dy * dy;
+          if (dist < 16500) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = "#8B5CF6";
+            ctx.globalAlpha = (1 - dist / 16500) * 0.14;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
         }
       }
     }
